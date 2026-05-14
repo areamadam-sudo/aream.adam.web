@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مدير المصاريف المنزلية الذكي | مع الإدخال الصوتي</title>
+    
+    <!-- الخطوط والأيقونات -->
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- مكتبة الرسم البياني -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- ملف التصميم الخارجي -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+    <!-- الهيدر -->
+    <header>
+        <h1>
+            <i class="fas fa-home"></i>
+            مدير المصاريف المنزلية الذكي
+        </h1>
+        <div class="header-controls">
+            <button id="darkModeBtn" class="icon-btn"><i class="fas fa-moon"></i></button>
+        </div>
+    </header>
+
+    <!-- أزرار التنقل -->
+    <div class="nav-tabs">
+        <button class="tab-btn active" data-tab="dashboard">
+            <i class="fas fa-chart-pie"></i> الرئيسية
+        </button>
+        <button class="tab-btn" data-tab="expenses">
+            <i class="fas fa-money-bill"></i> المصروفات
+        </button>
+        <button class="tab-btn" data-tab="savings">
+            <i class="fas fa-piggy-bank"></i> الحصالة
+        </button>
+        <button class="tab-btn" data-tab="reports">
+            <i class="fas fa-chart-line"></i> التقارير
+        </button>
+    </div>
+
+    <!-- ========== تبويب الرئيسية (Dashboard) ========== -->
+    <div id="dashboardTab" class="tab-content active">
+        <!-- بطاقات الإحصائيات -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-chart-line"></i></div>
+                <h3>إجمالي المصروفات</h3>
+                <div class="value" id="totalExpenses">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-chart-simple"></i></div>
+                <h3>متوسط اليومي</h3>
+                <div class="value" id="dailyAvg">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-piggy-bank"></i></div>
+                <h3>مدخرات الحصالة</h3>
+                <div class="value" id="savingsTotal">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-trophy"></i></div>
+                <h3>أعلى فئة</h3>
+                <div class="value" id="topCategory">-</div>
+            </div>
+        </div>
+
+        <!-- الإدخال الصوتي الذكي -->
+        <div class="voice-section">
+            <button id="voiceBtn" class="voice-btn">
+                <i class="fas fa-microphone"></i>
+                🎙️ سجل فاتورتك بالصوت...
+            </button>
+            <div id="voiceResult" class="voice-result">
+                <i class="fas fa-volume-up"></i>
+                <span id="voiceText"></span>
+                <div id="voiceClassification"></div>
+            </div>
+        </div>
+
+        <!-- أقسام المصروفات المنزلية -->
+        <div class="categories-grid" id="categoriesGrid"></div>
+
+        <!-- المخططات البيانية -->
+        <div class="charts-row">
+            <canvas id="expenseChart"></canvas>
+            <canvas id="trendChart"></canvas>
+        </div>
+
+        <!-- الحصالة - ملخص -->
+        <div class="savings-section">
+            <div class="savings-header">
+                <h3><i class="fas fa-piggy-bank"></i> 🎯 الحصالة الذكية</h3>
+                <div class="savings-percent" id="savingsPercent">5% من الراتب</div>
+            </div>
+            <div id="goalsSummary"></div>
+        </div>
+    </div>
+
+    <!-- ========== تبويب المصروفات ========== -->
+    <div id="expensesTab" class="tab-content">
+        <div class="glass-card">
+            <h3 style="color: var(--primary);"><i class="fas fa-plus-circle"></i> إضافة مصروف جديد</h3>
+            <form id="expenseForm">
+                <div class="form-grid">
+                    <input type="number" id="expenseAmount" placeholder="المبلغ *" required step="0.01">
+                    <select id="expenseCategory" required>
+                        <option value="">اختر الفئة</option>
+                        <option value="طعام">🍽️ طعام ومشروبات</option>
+                        <option value="فواتير">💡 فواتير (كهرباء، ماء، نت)</option>
+                        <option value="إيجار">🏠 إيجار المنزل</option>
+                        <option value="مواصلات">🚗 مواصلات وبنزين</option>
+                        <option value="صحة">💊 صحة وأدوية</option>
+                        <option value="أطفال">🧸 أطفال ومدرسة</option>
+                        <option value="تنظيف">🧹 تنظيف ومستلزمات</option>
+                        <option value="ترفيه">🎬 ترفيه وخروجات</option>
+                    </select>
+                    <input type="date" id="expenseDate" required>
+                    <input type="text" id="expenseDesc" placeholder="الوصف (اختياري)">
+                </div>
+                <button type="submit" class="btn-primary"><i class="fas fa-save"></i> إضافة المصروف</button>
+            </form>
+        </div>
+
+        <!-- أزرار الإدخال السريع -->
+        <div class="glass-card">
+            <h3 style="color: var(--primary);"><i class="fas fa-bolt"></i> إدخال سريع</h3>
+            <div class="quick-buttons" id="quickButtons"></div>
+        </div>
+
+        <!-- قائمة المصروفات -->
+        <div class="glass-card">
+            <h3 style="color: var(--primary);"><i class="fas fa-list-ul"></i> آخر المصروفات</h3>
+            <div class="expenses-list" id="expensesList"></div>
+        </div>
+    </div>
+
+    <!-- ========== تبويب الحصالة ========== -->
+    <div id="savingsTab" class="tab-content">
+        <div class="glass-card">
+            <h3 style="color: var(--primary);"><i class="fas fa-chart-line"></i> إعدادات الحصالة</h3>
+            <div class="form-grid">
+                <div>
+                    <label>نسبة الادخار من الراتب</label>
+                    <select id="savingPercentSelect">
+                        <option value="5">5%</option>
+                        <option value="10">10%</option>
+                        <option value="15">15%</option>
+                        <option value="20">20%</option>
+                    </select>
+                </div>
+                <div>
+                    <label>الراتب الشهري</label>
+                    <input type="number" id="monthlySalary" placeholder="الراتب الشهري" step="0.01">
+                </div>
+                <div>
+                    <button id="calculateSavingsBtn" class="btn-primary btn-success" style="margin-top: 28px;">تحديث المدخرات</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="glass-card">
+            <h3 style="color: var(--primary);"><i class="fas fa-bullseye"></i> أهداف الادخار</h3>
+            <form id="goalForm">
+                <div class="form-grid">
+                    <input type="text" id="goalName" placeholder="اسم الهدف *" required>
+                    <input type="number" id="goalTarget" placeholder="المبلغ المستهدف *" step="0.01" required>
+                    <select id="goalNoteColor">
+                        <option value="yellow">🟡 ملاحظة صفراء</option>
+                        <option value="green">🟢 ملاحظة خضراء</option>
+                        <option value="blue">🔵 ملاحظة زرقاء</option>
+                        <option value="purple">🟣 ملاحظة بنفسجية</option>
+                        <option value="orange">🟠 ملاحظة برتقالية</option>
+                    </select>
+                </div>
+                <div>
+                    <textarea id="goalNote" rows="2" placeholder="ملاحظة: لماذا تريد تحقيق هذا الهدف؟ (مثال: أريد السفر إلى تركيا، شراء سيارة جديدة...)" style="resize: vertical;"></textarea>
+                </div>
+                <button type="submit" class="btn-primary"><i class="fas fa-plus"></i> إضافة هدف جديد</button>
+            </form>
+        </div>
+
+        <div id="goalsList" class="goals-list"></div>
+    </div>
+
+    <!-- ========== تبويب التقارير ========== -->
+    <div id="reportsTab" class="tab-content">
+        <div class="glass-card">
+            <h3 style="color: var(--primary);"><i class="fas fa-chart-line"></i> تقرير المصروفات الشهري</h3>
+            <div id="monthlyReport"></div>
+        </div>
+    </div>
+</div>
+
+<!-- ملف JavaScript الخارجي -->
+<script src="script.mjs"></script>
+</body>
+</html>
